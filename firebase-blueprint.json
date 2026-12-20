@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated NutriCare user profile, preferences, and role metadata. Strictly owner or admin readable due to PII (email).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "general_user",
+            "pcos_user",
+            "weight_management_user",
+            "nutrition_student",
+            "nutrition_professional",
+            "admin"
+          ]
+        },
+        "age": { "type": "number" },
+        "sex": { "type": "string", "enum": ["female", "male"] },
+        "heightCm": { "type": "number" },
+        "weightKg": { "type": "number" },
+        "targetWeightKg": { "type": "number" },
+        "activityLevel": {
+          "type": "string",
+          "enum": ["sedentary", "light", "moderate", "active", "very_active"]
+        },
+        "dailyCalorieTarget": { "type": "number" },
+        "dailyWaterGlassesTarget": { "type": "number" },
+        "dietPreference": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Authoritative marker document granting platform administrator privileges to the document ID UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "User's private food diary entry scoped under /users/{userId}/diary.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "slot": {
+          "type": "string",
+          "enum": ["Breakfast", "Morning Snack", "Lunch", "Evening Snack", "Dinner"]
+        },
+        "foodId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "servings": { "type": "number" },
+        "servingLabel": { "type": "string", "maxLength": 80 },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "fiber": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "slot", "name", "servings", "servingLabel", "calories", "protein", "carbs", "fat", "fiber", "createdAt"]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "User's daily water glass count and wellness habits checklist keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "waterGlasses": { "type": "number" },
+        "habits": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "waterGlasses", "habits", "createdAt", "updatedAt"]
+    },
+    "ActivityEntry": {
+      "title": "ActivityEntry",
+      "description": "User's physical activity log entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "activity": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "minutes": { "type": "number" },
+        "caloriesBurned": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "activity", "minutes", "caloriesBurned", "createdAt"]
+    },
+    "WeightEntry": {
+      "title": "WeightEntry",
+      "description": "User's weight log entry keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "weightKg": { "type": "number" },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "weightKg", "createdAt", "updatedAt"]
+    },
+    "PCOSLogEntry": {
+      "title": "PCOSLogEntry",
+      "description": "User's private PCOS symptom and cycle log entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "cycleDay": { "type": "number" },
+        "periodStatus": { "type": "string", "enum": ["None", "Light", "Moderate", "Heavy", "Spotting"] },
+        "symptoms": { "type": "array" },
+        "energyLevel": { "type": "number" },
+        "mood": { "type": "string", "enum": ["Balanced", "Tired", "Stressed", "Low", "Energized"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "periodStatus", "symptoms", "energyLevel", "mood", "notes", "createdAt"]
+    },
+    "SavedMealPlan": {
+      "title": "SavedMealPlan",
+      "description": "User's saved daily or 7-day meal plan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "goal": { "type": "string", "maxLength": 80 },
+        "dietType": { "type": "string", "maxLength": 80 },
+        "duration": { "type": "string", "enum": ["daily", "weekly"] },
+        "targetCalories": { "type": "number" },
+        "days": { "type": "array" },
+        "hydrationNote": { "type": "string", "maxLength": 300 },
+        "source": { "type": "string", "enum": ["instant", "ai"] },
+        "createdDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "summary", "goal", "dietType", "duration", "targetCalories", "days", "hydrationNote", "source", "createdDate", "createdAt"]
+    },
+    "PatientRecord": {
+      "title": "PatientRecord",
+      "description": "Private patient assessment note maintained by a nutrition professional or user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "age": { "type": "number" },
+        "sex": { "type": "string", "enum": ["female", "male"] },
+        "heightCm": { "type": "number" },
+        "weightKg": { "type": "number" },
+        "primaryFocus": { "type": "string", "maxLength": 120 },
+        "activityLevel": { "type": "string", "enum": ["sedentary", "light", "moderate", "active"] },
+        "calorieTarget": { "type": "number" },
+        "proteinTargetG": { "type": "number" },
+        "dietaryNotes": { "type": "string", "maxLength": 800 },
+        "lastVisit": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["Active", "Follow-up Due", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "age", "sex", "heightCm", "weightKg", "primaryFocus", "activityLevel", "calorieTarget", "proteinTargetG", "dietaryNotes", "lastVisit", "status", "createdAt", "updatedAt"]
+    },
+    "FoodItem": {
+      "title": "FoodItem",
+      "description": "Admin-managed custom Pakistani food catalog record supplementing bundled food items.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "localName": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "servingSize": { "type": "string", "maxLength": 80 },
+        "servingGrams": { "type": "number" },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "fiber": { "type": "number" },
+        "sodiumMg": { "type": "number" },
+        "glycemicHint": { "type": "string", "enum": ["Low", "Moderate", "High"] },
+        "tags": { "type": "array" },
+        "sourceLabel": { "type": "string", "maxLength": 100 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "servingSize", "servingGrams", "calories", "protein", "carbs", "fat", "fiber", "tags", "sourceLabel", "createdBy", "createdAt", "updatedAt"]
+    },
+    "EducationalArticle": {
+      "title": "EducationalArticle",
+      "description": "Admin-published educational nutrition article supplementing bundled guides.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "readTime": { "type": "string", "maxLength": 30 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "publishedDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "audience": { "type": "string", "maxLength": 60 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "readTime", "summary", "publishedDate", "audience", "createdBy", "createdAt"]
+    },
+    "ContactSubmission": {
+      "title": "ContactSubmission",
+      "description": "User-submitted contact inquiry reviewed by administrators. Contains PII (email) and enforces terminal status lock.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 12, "maxLength": 2000 },
+        "createdDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["New", "Reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "email", "topic", "message", "createdDate", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and wellness targets. Owner and admin only."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted admin role grant markers keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/diary/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "Private food diary entries owned by userId."
+    },
+    "/users/{userId}/dailyLogs/{dateId}": {
+      "schema": { "$ref": "#/entities/DailyLog" },
+      "description": "Private daily water and habits log keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityEntry" },
+      "description": "Private physical activity log entries."
+    },
+    "/users/{userId}/weights/{dateId}": {
+      "schema": { "$ref": "#/entities/WeightEntry" },
+      "description": "Private weight tracking entries keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/pcosLogs/{logId}": {
+      "schema": { "$ref": "#/entities/PCOSLogEntry" },
+      "description": "Private PCOS cycle and symptom tracking entries."
+    },
+    "/users/{userId}/mealPlans/{planId}": {
+      "schema": { "$ref": "#/entities/SavedMealPlan" },
+      "description": "Private saved meal plans."
+    },
+    "/users/{userId}/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientRecord" },
+      "description": "Private patient assessment records managed by a nutrition professional."
+    },
+    "/foods/{foodId}": {
+      "schema": { "$ref": "#/entities/FoodItem" },
+      "description": "Shared admin-managed custom Pakistani food catalog records."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/EducationalArticle" },
+      "description": "Shared admin-published educational nutrition articles."
+    },
+    "/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/ContactSubmission" },
+      "description": "Contact form inquiries. Owner creates and reads own; admin reads all and marks Reviewed."
+    }
+  }
+}

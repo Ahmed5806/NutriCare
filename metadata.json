@@ -1,0 +1,8 @@
+{
+  "name": "Remix NutriCare",
+  "description": "AI-powered nutrition and wellness platform featuring clinical nutrition calculators, PCOS and weight management, disease-specific nutrition guides, Pakistani food database, meal planning, Gemini AI assistant, food label analyzer, student corner, and role-based dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
